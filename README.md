@@ -5,7 +5,7 @@ A small, dependency-free TypeScript library of monads for optional values, error
 <div align="center">
 
 [![CI](https://github.com/MarekGromko/bind-ts-monoids/actions/workflows/ci.yml/badge.svg)](https://github.com/MarekGromko/bind-ts-monoids/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://marekgromko.github.io/bind-ts-monoids/)
+[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://marekgromko.github.io/ts-monoids/coverage/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.18-026e00?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-success)](package.json)
@@ -13,6 +13,8 @@ A small, dependency-free TypeScript library of monads for optional values, error
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [Overview](#overview) · [Getting started](#getting-started) · [Examples](#examples) · [API reference](#api-reference) · [Development](#development)
+
+[Documentation](https://marekgromko.github.io/ts-monoids/typedoc/) · [Coverage](https://marekgromko.github.io/ts-monoids/coverage/)
 
 </div>
 
