@@ -1,4 +1,4 @@
-# monadic-js
+# ts-monoids
 
 A small, dependency-free TypeScript library of monads for optional values, error handling, deferred computation, state and sequences.
 
