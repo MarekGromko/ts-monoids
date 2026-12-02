@@ -1,8 +1,42 @@
 {
-    "name": "bind",
+    "name": "ts-monoids",
     "version": "1.0.0",
-    "main": "index.js",
+    "description": "A small, dependency-free TypeScript library of monads: Maybe, Result, Lazy, State, Stream and more.",
+    "keywords": [
+        "monad",
+        "maybe",
+        "option",
+        "result",
+        "either",
+        "lazy",
+        "state",
+        "stream",
+        "functional",
+        "functional-programming",
+        "error-handling",
+        "typescript"
+    ],
+    "author": "Marek Gromko (https://github.com/MarekGromko)",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/MarekGromko/bind-ts-monoids.git"
+    },
+    "bugs": {
+        "url": "https://github.com/MarekGromko/bind-ts-monoids/issues"
+    },
+    "homepage": "https://github.com/MarekGromko/bind-ts-monoids#readme",
     "type": "module",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "sideEffects": false,
     "files": [
         "dist/"
     ],
@@ -15,17 +49,18 @@
         "format": "prettier --write .",
         "test": "NODE_PATH=./ mocha --config .mocharc.json",
         "coverage:100": "c8 --check-coverage --lines 100 --functions 100 --branches 100 --statements 100 --reporter=text --reporter=html npm run test",
-        "coverage:80": "c8 --check-coverage --lines 80 --functions 80 --branches 80 --statements 80 --reporter=text --reporter=html npm run test"
+        "coverage:80": "c8 --check-coverage --lines 80 --functions 80 --branches 80 --statements 80 --reporter=text --reporter=html npm run test",
+        "prepack": "npm run clean && npm run build",
+        "prepublishOnly": "npm test"
     },
-    "author": "",
-    "license": "ISC",
-    "description": "",
     "devDependencies": {
         "@types/chai": "^5.2.3",
+        "@types/chai-as-promised": "^8.0.2",
         "@types/mocha": "^10.0.10",
         "@types/node": "^26.6.5",
         "c8": "^10.1.3",
         "chai": "^6.3.0",
+        "chai-as-promised": "^8.0.2",
         "mocha": "^12.0.3",
         "prettier": "^3.9.10",
         "tsx": "^4.23.15",
