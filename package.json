@@ -1,6 +1,6 @@
 {
     "name": "ts-monoids",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "A small, dependency-free TypeScript library of monads: Maybe, Result, Lazy, State, Stream and more.",
     "keywords": [
         "monad",
