@@ -1,4 +1,5 @@
 import type { Monad } from './monad.ts';
+import { Stream } from './stream.ts';
 
 /**
  * Represents an optional value that is either present as {@link Some} or absent as {@link None}.
@@ -331,5 +332,16 @@ function isMaybe<T = unknown>(value: unknown): value is Maybe<T> {
     return value instanceof Some || value instanceof None;
 }
 
+/**
+ * Converts a `Maybe` into a stream holding its value, or an empty stream when absent.
+ *
+ * @typeParam T - Type of the contained value.
+ * @param maybe - Value to convert.
+ * @returns A stream containing one value for `Some`, or no values for `None`.
+ */
+function toStream<T>(maybe: Maybe<T>): Stream<T> {
+    return maybe.isSome() ? Stream.of(maybe.get()) : Stream.empty<T>();
+}
+
 /** Factory methods for creating and converting {@link MaybeLike} values. */
-export const Maybe = { Some, None, some, none, fromNullable, isMaybe };
+export const Maybe = { Some, None, some, none, fromNullable, isMaybe, toStream };

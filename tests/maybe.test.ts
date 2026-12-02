@@ -1,4 +1,5 @@
 import { Maybe, None, Some } from '../src/maybe.ts';
+import { Stream } from '../src/stream.ts';
 
 describe('Maybe', () => {
     describe('Some', () => {
@@ -248,6 +249,31 @@ describe('Maybe', () => {
             expect(Maybe.fromNullable(false).kind).to.equal('some');
             expect(Maybe.fromNullable('').kind).to.equal('some');
             expect(Maybe.fromNullable('value').get()).to.equal('value');
+        });
+    });
+
+    describe('toStream', () => {
+        it('emits the contained value for Some', () => {
+            expect(Maybe.toStream(Maybe.some(42)).toArray()).to.deep.equal([42]);
+        });
+
+        it('emits a present null or undefined value for Some', () => {
+            expect(Maybe.toStream(new Some<undefined>(undefined)).toArray()).to.deep.equal([
+                undefined,
+            ]);
+        });
+
+        it('emits no values for None', () => {
+            expect(Maybe.toStream(Maybe.none<number>()).toArray()).to.deep.equal([]);
+        });
+
+        it('converts the Maybe results of Stream terminal operations', () => {
+            expect(
+                Maybe.toStream(Stream.of(1, 2, 3).find((value) => value > 1)).toArray(),
+            ).to.deep.equal([2]);
+            expect(
+                Maybe.toStream(Stream.of(1, 2, 3).find((value) => value > 3)).toArray(),
+            ).to.deep.equal([]);
         });
     });
 });

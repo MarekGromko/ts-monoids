@@ -18,7 +18,15 @@ export interface ResultLike<T, E> extends Monad<T> {
      *
      * @returns The success value as `Some`, or the absent `Maybe` variant for a failure.
      */
-    asMaybe(): Maybe<T>;
+    toMaybe(): Maybe<T>;
+
+    /**
+     * Returns the success value, or `defaultValue` when this is a failure.
+     *
+     * @param defaultValue - Value returned when this is a failure.
+     * @returns The contained value for a success, otherwise `defaultValue`.
+     */
+    getOrElse(defaultValue: T): T;
 
     /**
      * Returns the success value.
@@ -129,7 +137,7 @@ export class Success<T, E = never> implements ResultLike<T, E> {
      *
      * @returns A `Some` containing the stored value.
      */
-    asMaybe(): Some<T> {
+    toMaybe(): Some<T> {
         return Maybe.some(this.value);
     }
 
@@ -258,8 +266,18 @@ export class Failure<T, E> implements ResultLike<T, E> {
      *
      * @returns {None<T>} The `None` instance created to represent absence.
      */
-    asMaybe(): None<T> {
+    toMaybe(): None<T> {
         return Maybe.none();
+    }
+
+    /**
+     * Returns the supplied fallback because a failure contains no success value.
+     *
+     * @param defaultValue - Value to return.
+     * @returns `defaultValue`.
+     */
+    getOrElse(defaultValue: T): T {
+        return defaultValue;
     }
 
     /**
@@ -383,10 +401,45 @@ function failure<T = never, E = unknown>(error: E): Failure<T, E> {
 function isResult<T = unknown, E = unknown>(value: unknown): value is Result<T, E> {
     return value instanceof Success || value instanceof Failure;
 }
+
+function causeToError(cause: unknown): Error {
+    return cause instanceof Error ? cause : new Error(String(cause));
+}
+
+/**
+ * Evaluates `fn` and captures any thrown value as a failure.
+ *
+ * @typeParam T - Type of the value returned by `fn`.
+ * @param fn - Function to evaluate.
+ * @returns A {@link Success} containing the return value of `fn`, or a {@link Failure}
+ * containing the thrown `Error` (non-`Error` values are wrapped in an `Error`).
+ */
+function attempt<T>(fn: () => T): Result<T, Error>;
+/**
+ * Evaluates `fn` and converts any thrown value into the failure value with `toError`.
+ *
+ * @typeParam T - Type of the value returned by `fn`.
+ * @typeParam E - Type of the failure value.
+ * @param fn - Function to evaluate.
+ * @param toError - Converts a thrown value into the failure value.
+ * @returns A {@link Success} containing the return value of `fn`, or a {@link Failure}
+ * containing the result of `toError` applied to the thrown value.
+ */
+function attempt<T, E>(fn: () => T, toError: (cause: unknown) => E): Result<T, E>;
+function attempt<T, E>(
+    fn: () => T,
+    toError: (cause: unknown) => E | Error = causeToError,
+): Result<T, E | Error> {
+    try {
+        return success<T, E | Error>(fn());
+    } catch (cause) {
+        return failure<T, E | Error>(toError(cause));
+    }
+}
 /**
  * Factory methods and variant constructors for creating {@link ResultLike} values.
  *
  * Use {@link Result.success} or {@link Result.failure} to create a result through
  * the interface, or {@link Success} and {@link Failure} to construct a variant directly.
  */
-export const Result = { Success, Failure, success, failure, isResult };
+export const Result = { Success, Failure, success, failure, isResult, attempt };

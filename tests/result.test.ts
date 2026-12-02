@@ -22,8 +22,8 @@ describe('Result', () => {
             expect(result.isFailure()).to.equal(false);
         });
 
-        it('converts to Some through asMaybe', () => {
-            const maybe = Result.success('value').asMaybe();
+        it('converts to Some through toMaybe', () => {
+            const maybe = Result.success('value').toMaybe();
 
             expect(maybe).to.be.instanceOf(Some);
             expect(maybe.kind).to.equal('some');
@@ -136,8 +136,8 @@ describe('Result', () => {
         });
 
         it('converts a success containing null or undefined to Some', () => {
-            const nullMaybe = new Success<null>(null).asMaybe();
-            const undefinedMaybe = new Success<undefined>(undefined).asMaybe();
+            const nullMaybe = new Success<null>(null).toMaybe();
+            const undefinedMaybe = new Success<undefined>(undefined).toMaybe();
 
             expect(nullMaybe.kind).to.equal('some');
             expect(nullMaybe.get()).to.equal(null);
@@ -162,11 +162,25 @@ describe('Result', () => {
             expect(result.isFailure()).to.equal(true);
         });
 
-        it('converts to None through asMaybe', () => {
-            const maybe = Result.failure<number, string>('problem').asMaybe();
+        it('converts to None through toMaybe', () => {
+            const maybe = Result.failure<number, string>('problem').toMaybe();
 
             expect(maybe).to.be.instanceOf(None);
             expect(maybe.kind).to.equal('none');
+        });
+
+        it('returns the supplied fallback from getOrElse', () => {
+            expect(Result.failure<string, string>('problem').getOrElse('fallback')).to.equal(
+                'fallback',
+            );
+        });
+
+        it('returns the fallback from getOrElse even when it is nullish or falsy', () => {
+            const failure = Result.failure<number, string>('problem');
+
+            expect(failure.getOrElse(0)).to.equal(0);
+            expect(failure.getOrElse(null as unknown as number)).to.equal(null);
+            expect(failure.getOrElse(undefined as unknown as number)).to.equal(undefined);
         });
 
         it('folds with onFailure and does not call onSuccess', () => {
@@ -310,10 +324,67 @@ describe('Result', () => {
         });
     });
 
+    describe('Result.attempt', () => {
+        it('returns a success containing the value returned by the function', () => {
+            const result = Result.attempt(() => 42);
+
+            expect(result).to.be.instanceOf(Success);
+            expect(result.kind).to.equal('success');
+            expect(result.get()).to.equal(42);
+        });
+
+        it('returns a failure containing the thrown Error unchanged', () => {
+            const error = new Error('boom');
+            const result = Result.attempt(() => {
+                throw error;
+            });
+
+            expect(result).to.be.instanceOf(Failure);
+            expect(result.kind).to.equal('failure');
+            expect(result.getError()).to.equal(error);
+        });
+
+        it('wraps non-Error thrown values in an Error', () => {
+            const result = Result.attempt(() => {
+                throw 'plain string';
+            });
+
+            expect(result.kind).to.equal('failure');
+            expect(result.getError()).to.be.instanceOf(Error);
+            expect(result.getError().message).to.equal('plain string');
+        });
+
+        it('uses the supplied toError to convert thrown values', () => {
+            const result = Result.attempt(
+                () => {
+                    throw 404;
+                },
+                (cause) => `status ${String(cause)}`,
+            );
+
+            expect(result.kind).to.equal('failure');
+            expect(result.getError()).to.equal('status 404');
+        });
+
+        it('does not call toError when the function succeeds', () => {
+            let called = false;
+            const result = Result.attempt(
+                () => 'ok',
+                () => {
+                    called = true;
+                    return 'unused';
+                },
+            );
+
+            expect(result.get()).to.equal('ok');
+            expect(called).to.equal(false);
+        });
+    });
+
     describe('Result and Maybe interoperability', () => {
         it('represents success as Some and failure as None', () => {
-            const success = Result.success('present').asMaybe();
-            const failure = Result.failure<string, string>('absent').asMaybe();
+            const success = Result.success('present').toMaybe();
+            const failure = Result.failure<string, string>('absent').toMaybe();
 
             expect(success).to.be.instanceOf(Some);
             expect(success.get()).to.equal('present');
