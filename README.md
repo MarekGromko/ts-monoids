@@ -1,4 +1,4 @@
-# monadic-js
+# ts-monoids
 
 A small, dependency-free TypeScript library of monads for optional values, error handling, deferred computation, state and sequences.
 
@@ -36,20 +36,20 @@ Every type shares one small contract, [`Monad<T>`](src/monad.ts): `map`, `bind`,
 Install from npm:
 
 ```bash
-npm install monadic-js
+npm install ts-monoids
 ```
 
 Then import from the package:
 
 ```ts
-import { Maybe, Result } from 'monadic-js';
+import { Maybe, Result } from 'ts-monoids';
 ```
 
 To work on the source instead, clone the repository and run `npm install`. Node 22.18 or newer can run the TypeScript source directly, so no build step is needed for development.
 
 ```bash
-git clone https://github.com/MarekGromko/bind-ts-monoids.git
-cd bind-ts-monoids
+git clone https://github.com/MarekGromko/ts-monoids.git
+cd ts-monoids
 npm install
 ```
 
