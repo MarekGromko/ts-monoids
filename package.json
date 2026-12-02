@@ -48,6 +48,7 @@
         "build": "tsc",
         "format": "prettier --write .",
         "test": "NODE_PATH=./ mocha --config .mocharc.json",
+        "typedoc": "npx typedoc --out typedoc src/index.ts",
         "coverage:100": "c8 --check-coverage --lines 100 --functions 100 --branches 100 --statements 100 --reporter=text --reporter=html npm run test",
         "coverage:80": "c8 --check-coverage --lines 80 --functions 80 --branches 80 --statements 80 --reporter=text --reporter=html npm run test",
         "prepack": "npm run clean && npm run build",
@@ -64,6 +65,7 @@
         "mocha": "^12.0.3",
         "prettier": "^3.9.10",
         "tsx": "^4.23.15",
-        "typescript": "^7.0.2"
+        "typedoc": "^0.28.20",
+        "typescript": "^6.0.1"
     }
 }

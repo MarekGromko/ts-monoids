@@ -1,4 +1,4 @@
-name: Coverage Report - Production
+name: Coverage & TypeDoc - Production
 
 on:
     push:
@@ -35,11 +35,37 @@ jobs:
             - name: Generate coverage report
               run: npm run coverage:100
 
-            - name: Upload coverage report
+            - name: Generate TypeDoc website
+              run: npm run typedoc
+
+            - name: Prepare Pages artifact
+              run: |
+                  mkdir -p site
+                  cp -R coverage site/coverage
+                  cp -R typedoc site/typedoc
+                  cat > site/index.html <<'EOF'
+                  <!doctype html>
+                  <html lang="en">
+                    <head>
+                      <meta charset="utf-8" />
+                      <meta name="viewport" content="width=device-width, initial-scale=1" />
+                      <title>Project Reports</title>
+                    </head>
+                    <body>
+                      <h1>Project Reports</h1>
+                      <ul>
+                        <li><a href="./coverage/">Coverage Report</a></li>
+                        <li><a href="./typedoc/">TypeDoc</a></li>
+                      </ul>
+                    </body>
+                  </html>
+                  EOF
+
+            - name: Upload Pages artifact
               uses: actions/upload-pages-artifact@v3
               with:
-                  path: coverage
+                  path: site
 
-            - name: Deploy coverage report to GitHub Pages
+            - name: Deploy reports to GitHub Pages
               id: deployment
               uses: actions/deploy-pages@v4
