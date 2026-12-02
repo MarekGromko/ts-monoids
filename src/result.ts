@@ -6,17 +6,24 @@ import type { Monad } from './monad.ts';
  * Operations such as {@link map} and {@link bind} run only for successful results;
  * failures retain their error value unchanged.
  *
- * @typeParam T - Type of the value represented by `Success`.
- * @typeParam E - Type of the value represented by `Failure`.
+ * @typeParam T - Type of the value represented by {@link Success}.
+ * @typeParam E - Type of the value represented by {@link Failure}.
+ * @group Optional & Result
  */
 export interface ResultLike<T, E> extends Monad<T> {
-    /** Discriminates between a successful (`success`) and failed (`failure`) result. */
+    /**
+     * Discriminates between a successful (`success`) and failed (`failure`) result.
+     *
+     * @category Accessors
+     */
     readonly kind: 'success' | 'failure';
 
     /**
-     * Converts this result to a `Maybe` containing its success value, or to `None` for a failure.
+     * Converts this result to a {@link Maybe} containing its success value, or to {@link None} for
+     * a failure.
      *
-     * @returns The success value as `Some`, or the absent `Maybe` variant for a failure.
+     * @returns The success value as {@link Some}, or {@link None} for a failure.
+     * @category Conversion
      */
     toMaybe(): Maybe<T>;
 
@@ -25,6 +32,7 @@ export interface ResultLike<T, E> extends Monad<T> {
      *
      * @param defaultValue - Value returned when this is a failure.
      * @returns The contained value for a success, otherwise `defaultValue`.
+     * @category Accessors
      */
     getOrElse(defaultValue: T): T;
 
@@ -33,6 +41,7 @@ export interface ResultLike<T, E> extends Monad<T> {
      *
      * @returns The contained value when this is a success.
      * @throws {Error} When this is a failure.
+     * @category Accessors
      */
     get(): T;
 
@@ -41,6 +50,7 @@ export interface ResultLike<T, E> extends Monad<T> {
      *
      * @returns The contained error when this is a failure.
      * @throws {Error} When this is a success.
+     * @category Accessors
      */
     getError(): E;
 
@@ -52,6 +62,7 @@ export interface ResultLike<T, E> extends Monad<T> {
      * @param onFailure - Callback invoked with the error when this is a failure.
      * @param onSuccess - Callback invoked with the value when this is a success.
      * @returns The value returned by the callback corresponding to this variant.
+     * @category Folding
      */
     fold<U, V>(onFailure: (error: E) => U, onSuccess: (value: T) => V): U | V;
 
@@ -60,7 +71,8 @@ export interface ResultLike<T, E> extends Monad<T> {
      *
      * @typeParam U - Type returned by the mapping function.
      * @param fn - Function applied to a success value; not called for a failure.
-     * @returns A result containing the mapped value, or the unchanged failure.
+     * @returns A {@link Result} containing the mapped value, or the unchanged failure.
+     * @category Transformation
      */
     map<U>(fn: (value: T) => U): Result<U, E>;
 
@@ -72,6 +84,7 @@ export interface ResultLike<T, E> extends Monad<T> {
      * @param fn - Function applied to a success value; not called for a failure.
      * @returns The function result for a success, or the unchanged failure. The error type
      * includes both `E` and `F`.
+     * @category Transformation
      */
     bind<U, F = E>(fn: (value: T) => Result<U, F>): Result<U, E | F>;
 
@@ -82,37 +95,42 @@ export interface ResultLike<T, E> extends Monad<T> {
      * @typeParam F - Error type that may be returned by `fn`; defaults to `E`.
      * @param fn - Function applied to a success value; not called for a failure.
      * @returns The composed result, with error type `E | F`.
+     * @category Transformation
      */
     flatMap<U, F = E>(fn: (value: T) => Result<U, F>): Result<U, E | F>;
 
     /**
      * Checks whether this result is a success and narrows its type when true.
      *
-     * @returns `true` for `Success`; otherwise `false`.
+     * @returns `true` when this result is a {@link Success}; otherwise `false`.
+     * @category Type Guards
      */
     isSuccess(): this is Success<T, E>;
 
     /**
      * Checks whether this result is a failure and narrows its type when true.
      *
-     * @returns `true` for `Failure`; otherwise `false`.
+     * @returns `true` when this result is a {@link Failure}; otherwise `false`.
+     * @category Type Guards
      */
     isFailure(): this is Failure<T, E>;
 }
 
 /**
- * A result represented by either its successful or failed variant.
+ * A result represented by either its {@link Success} or {@link Failure} variant.
  *
  * @typeParam T - Type of the successful value.
  * @typeParam E - Type of the failure value.
+ * @group Optional & Result
  */
 export type Result<T, E> = Success<T, E> | Failure<T, E>;
 
 /**
- * A `Result` variant containing a successful value.
+ * A {@link Result} variant containing a successful value.
  *
  * @typeParam T - Type of the successful value.
  * @typeParam E - Error type associated with this result; defaults to `never`.
+ * @group Optional & Result
  */
 export class Success<T, E = never> implements ResultLike<T, E> {
     /** The successful value stored by this instance. */
@@ -127,15 +145,20 @@ export class Success<T, E = never> implements ResultLike<T, E> {
         this.value = value;
     }
 
-    /** Identifies this instance as the successful variant. */
+    /**
+     * Identifies this instance as the successful variant.
+     *
+     * @category Accessors
+     */
     get kind(): 'success' {
         return 'success';
     }
 
     /**
-     * Converts the success value to `Some`.
+     * Converts the success value to {@link Some}.
      *
-     * @returns A `Some` containing the stored value.
+     * @returns A {@link Some} containing the stored value.
+     * @category Conversion
      */
     toMaybe(): Some<T> {
         return Maybe.some(this.value);
@@ -144,8 +167,9 @@ export class Success<T, E = never> implements ResultLike<T, E> {
     /**
      * Returns the success value; `defaultValue` is unused for this variant.
      *
-     * @param defaultValue - Fallback value, unused by `Success`.
+     * @param _defaultValue - Fallback value, unused by {@link Success}.
      * @returns The stored success value.
+     * @category Accessors
      */
     getOrElse(_defaultValue: T): T {
         return this.value;
@@ -155,6 +179,7 @@ export class Success<T, E = never> implements ResultLike<T, E> {
      * Returns the success value.
      *
      * @returns The stored value.
+     * @category Accessors
      */
     get(): T {
         return this.value;
@@ -165,6 +190,7 @@ export class Success<T, E = never> implements ResultLike<T, E> {
      *
      * @returns This method never returns.
      * @throws {Error} Always, because a success has no error value.
+     * @category Accessors
      */
     getError(): E {
         throw new Error('Cannot get error from Success');
@@ -173,11 +199,11 @@ export class Success<T, E = never> implements ResultLike<T, E> {
     /**
      * Invokes the success handler.
      *
-     * @typeParam U - Return type of the failure handler.
      * @typeParam V - Return type of the success handler.
-     * @param onFailure - Handler for failures; unused by `Success`.
+     * @param _onFailure - Handler for failures; unused by {@link Success}.
      * @param onSuccess - Handler invoked with the stored value.
      * @returns The value returned by `onSuccess`.
+     * @category Folding
      */
     fold<V>(_onFailure: (error: E) => never, onSuccess: (value: T) => V): V {
         return onSuccess(this.value);
@@ -188,19 +214,21 @@ export class Success<T, E = never> implements ResultLike<T, E> {
      *
      * @typeParam U - Type returned by the mapping function.
      * @param fn - Function applied to the stored value.
-     * @returns A successful result containing the mapped value.
+     * @returns A {@link Success} containing the mapped value.
+     * @category Transformation
      */
     map<U>(fn: (value: T) => U): Result<U, E> {
         return success<U, E>(fn(this.value));
     }
 
     /**
-     * Applies a function that returns another result.
+     * Applies a function that returns another {@link Result}.
      *
      * @typeParam U - Type of the value in the returned result.
      * @typeParam F - Error type of the result returned by `fn`; defaults to `E`.
      * @param fn - Function applied to the stored success value.
-     * @returns The result returned by `fn`.
+     * @returns The {@link Result} returned by `fn`.
+     * @category Transformation
      */
     bind<U, F = E>(fn: (value: T) => Result<U, F>): Result<U, F> {
         return fn(this.value);
@@ -212,25 +240,28 @@ export class Success<T, E = never> implements ResultLike<T, E> {
      * @typeParam U - Type of the value in the returned result.
      * @typeParam F - Error type of the result returned by `fn`; defaults to `E`.
      * @param fn - Function applied to the stored success value.
-     * @returns The result returned by `fn`.
+     * @returns The {@link Result} returned by `fn`.
+     * @category Transformation
      */
     flatMap<U, F = E>(fn: (value: T) => Result<U, F>): Result<U, E | F> {
         return this.bind(fn);
     }
 
     /**
-     * Narrows this instance to `Success`.
+     * Checks whether this instance is {@link Success}.
      *
      * @returns Always `true`.
+     * @category Type Guards
      */
     isSuccess(): this is Success<T, E> {
         return true;
     }
 
     /**
-     * Checks whether this instance is `Failure`.
+     * Checks whether this instance is {@link Failure}.
      *
      * @returns Always `false`.
+     * @category Type Guards
      */
     isFailure(): this is Failure<T, E> {
         return false;
@@ -238,10 +269,11 @@ export class Success<T, E = never> implements ResultLike<T, E> {
 }
 
 /**
- * A `Result` variant containing a failure value.
+ * A {@link Result} variant containing a failure value.
  *
  * @typeParam T - Type of the success value this result could contain.
  * @typeParam E - Type of the failure value.
+ * @group Optional & Result
  */
 export class Failure<T, E> implements ResultLike<T, E> {
     /** The failure value stored by this instance. */
@@ -256,15 +288,20 @@ export class Failure<T, E> implements ResultLike<T, E> {
         this.error = error;
     }
 
-    /** Identifies this instance as the failed variant. */
+    /**
+     * Identifies this instance as the failed variant.
+     *
+     * @category Accessors
+     */
     get kind(): 'failure' {
         return 'failure';
     }
 
     /**
-     * Converts this failure to the absent `Maybe` variant.
+     * Converts this failure to the absent {@link Maybe} variant.
      *
-     * @returns {None<T>} The `None` instance created to represent absence.
+     * @returns The {@link None} instance created to represent absence.
+     * @category Conversion
      */
     toMaybe(): None<T> {
         return Maybe.none();
@@ -275,6 +312,7 @@ export class Failure<T, E> implements ResultLike<T, E> {
      *
      * @param defaultValue - Value to return.
      * @returns `defaultValue`.
+     * @category Accessors
      */
     getOrElse(defaultValue: T): T {
         return defaultValue;
@@ -285,6 +323,7 @@ export class Failure<T, E> implements ResultLike<T, E> {
      *
      * @returns This method never returns.
      * @throws {Error} Always, because a failure has no success value.
+     * @category Accessors
      */
     get(): never {
         throw new Error('Cannot get value from Failure');
@@ -294,6 +333,7 @@ export class Failure<T, E> implements ResultLike<T, E> {
      * Returns the failure value.
      *
      * @returns The stored error.
+     * @category Accessors
      */
     getError(): E {
         return this.error;
@@ -303,10 +343,10 @@ export class Failure<T, E> implements ResultLike<T, E> {
      * Invokes the failure handler.
      *
      * @typeParam U - Return type of the failure handler.
-     * @typeParam V - Return type of the success handler.
      * @param onFailure - Handler invoked with the stored error.
-     * @param onSuccess - Handler for successes; unused by `Failure`.
+     * @param _onSuccess - Handler for successes; unused by {@link Failure}.
      * @returns The value returned by `onFailure`.
+     * @category Folding
      */
     fold<U>(onFailure: (error: E) => U, _onSuccess: (value: T) => never): U {
         return onFailure(this.error);
@@ -315,9 +355,10 @@ export class Failure<T, E> implements ResultLike<T, E> {
     /**
      * Preserves this failure without invoking the mapping function.
      *
-     * @typeParam U - Type of the success value in the resulting result.
-     * @param fn - Function that would transform a success value; unused by `Failure`.
-     * @returns A failure containing the original error.
+     * @typeParam U - Type of the success value in the resulting {@link Result}.
+     * @param fn - Function that would transform a success value; unused by {@link Failure}.
+     * @returns A {@link Failure} containing the original error.
+     * @category Transformation
      */
     map<U>(fn: (value: T) => U): Failure<U, E> {
         return this as unknown as Failure<U, E>;
@@ -326,10 +367,11 @@ export class Failure<T, E> implements ResultLike<T, E> {
     /**
      * Preserves this failure without invoking the supplied function.
      *
-     * @typeParam U - Type of the success value in the resulting result.
+     * @typeParam U - Type of the success value in the resulting {@link Result}.
      * @typeParam F - Error type the function could return; defaults to `E`.
-     * @param fn - Function that would compose a success value; unused by `Failure`.
-     * @returns A failure containing the original error, typed with error type `E | F`.
+     * @param fn - Function that would compose a success value; unused by {@link Failure}.
+     * @returns A {@link Failure} containing the original error.
+     * @category Transformation
      */
     bind<U, F = E>(fn: (value: T) => Result<U, F>): Failure<U, E> {
         return this as unknown as Failure<U, E>;
@@ -338,28 +380,31 @@ export class Failure<T, E> implements ResultLike<T, E> {
     /**
      * Alias for {@link bind}; preserves this failure without invoking `fn`.
      *
-     * @typeParam U - Type of the success value in the resulting result.
+     * @typeParam U - Type of the success value in the resulting {@link Result}.
      * @typeParam F - Error type the function could return; defaults to `E`.
-     * @param fn - Function that would compose a success value; unused by `Failure`.
-     * @returns A failure containing the original error, typed with error type `E | F`.
+     * @param fn - Function that would compose a success value; unused by {@link Failure}.
+     * @returns A {@link Failure} containing the original error.
+     * @category Transformation
      */
     flatMap<U, F = E>(fn: (value: T) => Result<U, F>): Failure<U, E> {
         return this.bind(fn);
     }
 
     /**
-     * Checks whether this instance is `Success`.
+     * Checks whether this instance is {@link Success}.
      *
      * @returns Always `false`.
+     * @category Type Guards
      */
     isSuccess(): this is Success<T, E> {
         return false;
     }
 
     /**
-     * Narrows this instance to `Failure`.
+     * Checks whether this instance is {@link Failure}.
      *
      * @returns Always `true`.
+     * @category Type Guards
      */
     isFailure(): this is Failure<T, E> {
         return true;
@@ -370,9 +415,11 @@ export class Failure<T, E> implements ResultLike<T, E> {
  * Creates a successful result.
  *
  * @typeParam T - Type of the success value.
- * @typeParam E - Error type associated with the result; defaults to `never`.
+ * @typeParam E - Error type associated with the result; defaults to `unknown`.
  * @param value - Value to wrap as a success.
  * @returns A {@link Success} instance containing the supplied value.
+ * @group Optional & Result
+ * @category Construction
  */
 function success<T, E = unknown>(value: T): Success<T, E> {
     return new Success<T, E>(value);
@@ -384,7 +431,9 @@ function success<T, E = unknown>(value: T): Success<T, E> {
  * @typeParam T - Type of the success value this result could contain; defaults to `never`.
  * @typeParam E - Type of the failure value; defaults to `unknown`.
  * @param error - Value to wrap as a failure.
- * @returns A {@link Failure}
+ * @returns A {@link Failure} instance containing the supplied error.
+ * @group Optional & Result
+ * @category Construction
  */
 function failure<T = never, E = unknown>(error: E): Failure<T, E> {
     return new Failure<T, E>(error);
@@ -396,9 +445,12 @@ function failure<T = never, E = unknown>(error: E): Failure<T, E> {
  * @typeParam T - Type of the success value represented by the result.
  * @typeParam E - Type of the failure value represented by the result.
  * @param value - Value to check.
- * @returns `true` when `value` is a `Success` or `Failure` instance; otherwise `false`.
+ * @returns `true` when `value` is a {@link Success} or {@link Failure} instance;
+ * otherwise `false`.
+ * @group Optional & Result
+ * @category Type Guards
  */
-function isResult<T = unknown, E = unknown>(value: unknown): value is Result<T, E> {
+export function isResult<T = unknown, E = unknown>(value: unknown): value is Result<T, E> {
     return value instanceof Success || value instanceof Failure;
 }
 
@@ -413,6 +465,8 @@ function causeToError(cause: unknown): Error {
  * @param fn - Function to evaluate.
  * @returns A {@link Success} containing the return value of `fn`, or a {@link Failure}
  * containing the thrown `Error` (non-`Error` values are wrapped in an `Error`).
+ * @group Optional & Result
+ * @category Construction
  */
 function attempt<T>(fn: () => T): Result<T, Error>;
 /**
@@ -424,6 +478,8 @@ function attempt<T>(fn: () => T): Result<T, Error>;
  * @param toError - Converts a thrown value into the failure value.
  * @returns A {@link Success} containing the return value of `fn`, or a {@link Failure}
  * containing the result of `toError` applied to the thrown value.
+ * @group Optional & Result
+ * @category Construction
  */
 function attempt<T, E>(fn: () => T, toError: (cause: unknown) => E): Result<T, E>;
 function attempt<T, E>(
@@ -436,10 +492,13 @@ function attempt<T, E>(
         return failure<T, E | Error>(toError(cause));
     }
 }
+
 /**
  * Factory methods and variant constructors for creating {@link ResultLike} values.
  *
  * Use {@link Result.success} or {@link Result.failure} to create a result through
  * the interface, or {@link Success} and {@link Failure} to construct a variant directly.
+ *
+ * @group Optional & Result
  */
 export const Result = { Success, Failure, success, failure, isResult, attempt };
