@@ -8,13 +8,18 @@ import { Stream } from './stream.ts';
  * Describes a value whose computation is deferred until it is forced.
  * The computation runs at most once; its result is cached and reused by later forces.
  *
- * @typeParam T - Type of the value represented by this lazy computation.
+ * @typeParam T - Type of the value represented by this {@link Lazy}.
+ * @group Deferred
  */
 export class Lazy<T> implements Monad<T> {
     private thunk: (() => T) | undefined;
     private value!: T;
 
-    /** Checks whether a value is a `Lazy` instance. */
+    /**
+     * Checks whether a value is a {@link Lazy} instance.
+     *
+     * @category Type Guards
+     */
     static isLazy: typeof isLazy;
 
     /**
@@ -31,7 +36,8 @@ export class Lazy<T> implements Monad<T> {
      *
      * @typeParam T - Type of the value.
      * @param value - Value to store.
-     * @returns A lazy computation that yields `value` when forced.
+     * @returns A {@link Lazy} that yields `value` when forced.
+     * @category Construction
      */
     static of<T>(value: T): Lazy<T> {
         return new Lazy(() => value);
@@ -42,7 +48,8 @@ export class Lazy<T> implements Monad<T> {
      *
      * @typeParam T - Type of the value produced by the thunk.
      * @param thunk - Function producing the value when forced.
-     * @returns A deferred lazy computation.
+     * @returns A deferred {@link Lazy}.
+     * @category Construction
      */
     static defer<T>(thunk: () => T): Lazy<T> {
         return new Lazy(thunk);
@@ -52,6 +59,7 @@ export class Lazy<T> implements Monad<T> {
      * Evaluates the computation if it has not been evaluated yet and returns the value.
      *
      * @returns The represented value.
+     * @category Evaluation
      */
     force(): T {
         if (this.thunk) {
@@ -66,7 +74,8 @@ export class Lazy<T> implements Monad<T> {
      *
      * @typeParam U - Type returned by the mapping function.
      * @param fn - Function applied to the represented value.
-     * @returns A lazy computation producing the mapped value.
+     * @returns A {@link Lazy} producing the mapped value.
+     * @category Transformation
      */
     map<U>(fn: (value: T) => U): Lazy<U> {
         return new Lazy(() => fn(this.force()));
@@ -77,36 +86,41 @@ export class Lazy<T> implements Monad<T> {
      *
      * @typeParam U - Type of the value produced by the resulting computation.
      * @param fn - Function receiving the represented value and returning the next lazy computation.
-     * @returns A lazy computation that forces this computation, then the one returned by `fn`.
+     * @returns A {@link Lazy} that forces this computation, then the one returned by `fn`.
+     * @category Transformation
      */
     bind<U>(fn: (value: T) => Lazy<U>): Lazy<U> {
         return new Lazy(() => fn(this.force()).force());
     }
 
     /**
-     * Alias for {@link bind} that sequences a function returning another lazy computation.
+     * Alias for {@link bind} that sequences a function returning another {@link Lazy}.
      *
      * @typeParam U - Type of the value produced by the resulting computation.
      * @param fn - Function receiving the represented value and returning the next lazy computation.
-     * @returns A lazy computation that forces this computation, then the one returned by `fn`.
+     * @returns A {@link Lazy} that forces this computation, then the one returned by `fn`.
+     * @category Transformation
      */
     flatMap<U>(fn: (value: T) => Lazy<U>): Lazy<U> {
         return this.bind(fn);
     }
 
     /**
-     * Forces the computation and wraps the value in an `Identity`.
+     * Forces the computation and wraps the value in an {@link Identity}.
      *
-     * @returns An identity containing the forced value.
+     * @returns An {@link Identity} containing the forced value.
+     * @category Conversion
      */
     toIdentity(): Identity<T> {
         return new Identity(this.force());
     }
 
     /**
-     * Forces the computation and wraps the value in a `Maybe`. Nullish values become `None`.
+     * Forces the computation and wraps the value in a {@link Maybe}. Nullish values become
+     * {@link None}.
      *
-     * @returns `None` when the forced value is `null` or `undefined`, otherwise `Some`.
+     * @returns {@link None} when the forced value is `null` or `undefined`, otherwise {@link Some}.
+     * @category Conversion
      */
     toMaybe(): Maybe<T> {
         const value = this.force();
@@ -116,17 +130,20 @@ export class Lazy<T> implements Monad<T> {
     /**
      * Forces the computation, capturing any thrown error as a failure instead of propagating it.
      *
-     * @returns A success containing the forced value, or a failure containing the thrown `Error`.
+     * @returns A {@link Success} containing the forced value, or a {@link Failure} containing the
+     * thrown `Error`.
+     * @category Conversion
      */
     toResult(): Result<T, Error> {
         return Result.attempt(() => this.force());
     }
 
     /**
-     * Creates a stream that yields the value once the stream is iterated, so the computation
-     * is not forced until iteration begins.
+     * Creates a {@link Stream} that yields the value once iterated, so the computation is not
+     * forced until iteration begins.
      *
-     * @returns A stream containing the lazily produced value.
+     * @returns A {@link Stream} containing the lazily produced value.
+     * @category Conversion
      */
     toStream(): Stream<T> {
         const lazy = this;
@@ -139,11 +156,13 @@ export class Lazy<T> implements Monad<T> {
 }
 
 /**
- * Checks whether a value is a `Lazy` instance.
+ * Checks whether a value is a {@link Lazy} instance.
  *
  * @typeParam T - Type of the value represented by the lazy computation.
  * @param value - Value to check.
- * @returns `true` when `value` is a `Lazy` instance; otherwise `false`.
+ * @returns `true` when `value` is a {@link Lazy} instance; otherwise `false`.
+ * @group Deferred
+ * @category Type Guards
  */
 export function isLazy<T = unknown>(value: unknown): value is Lazy<T> {
     return value instanceof Lazy;

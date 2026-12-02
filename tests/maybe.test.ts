@@ -254,26 +254,22 @@ describe('Maybe', () => {
 
     describe('toStream', () => {
         it('emits the contained value for Some', () => {
-            expect(Maybe.toStream(Maybe.some(42)).toArray()).to.deep.equal([42]);
+            expect(Maybe.some(42).toStream().toArray()).to.deep.equal([42]);
         });
 
         it('emits a present null or undefined value for Some', () => {
-            expect(Maybe.toStream(new Some<undefined>(undefined)).toArray()).to.deep.equal([
-                undefined,
-            ]);
+            expect(new Some<undefined>(undefined).toStream().toArray()).to.deep.equal([undefined]);
         });
 
         it('emits no values for None', () => {
-            expect(Maybe.toStream(Maybe.none<number>()).toArray()).to.deep.equal([]);
+            expect(Maybe.none<number>().toStream().toArray()).to.deep.equal([]);
         });
 
         it('converts the Maybe results of Stream terminal operations', () => {
-            expect(
-                Maybe.toStream(Stream.of(1, 2, 3).find((value) => value > 1)).toArray(),
-            ).to.deep.equal([2]);
-            expect(
-                Maybe.toStream(Stream.of(1, 2, 3).find((value) => value > 3)).toArray(),
-            ).to.deep.equal([]);
+            expect(Stream.of(1, 2, 3).find((value) => value > 1).toStream().toArray()).to.deep.equal([
+                2,
+            ]);
+            expect(Stream.of(1, 2, 3).find((value) => value > 3).toStream().toArray()).to.deep.equal([]);
         });
     });
 });

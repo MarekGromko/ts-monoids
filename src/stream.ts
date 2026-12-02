@@ -1,14 +1,19 @@
-import { Maybe } from './maybe.ts';
+import { Maybe, type None } from './maybe.ts';
 
 /**
  * A lazy, synchronous, re-iterable sequence of values.
  *
  * @typeParam T - Type of each value produced by this stream.
+ * @group Streams
  */
 export class Stream<T> implements Iterable<T> {
     private readonly iteratorFactory: () => Iterator<T>;
 
-    /** Checks whether a value is a `Stream` instance. */
+    /**
+     * Checks whether a value is a {@link Stream} instance.
+     *
+     * @category Type Guards
+     */
     static isStream: typeof isStream;
 
     private constructor(iteratorFactory: () => Iterator<T>) {
@@ -20,7 +25,8 @@ export class Stream<T> implements Iterable<T> {
      *
      * @typeParam T - Type of each value produced by the source.
      * @param source - Iterable whose iterator is requested only when the stream is consumed.
-     * @returns A stream that yields values from `source`.
+     * @returns A {@link Stream} that yields values from `source`.
+     * @category Construction
      */
     static from<T>(source: Iterable<T>): Stream<T> {
         return new Stream(() => source[Symbol.iterator]());
@@ -31,7 +37,8 @@ export class Stream<T> implements Iterable<T> {
      *
      * @typeParam T - Type of each supplied value.
      * @param values - Values to emit in encounter order.
-     * @returns A stream that yields `values`.
+     * @returns A {@link Stream} that yields `values`.
+     * @category Construction
      */
     static of<T>(...values: T[]): Stream<T> {
         return Stream.from(values);
@@ -41,7 +48,8 @@ export class Stream<T> implements Iterable<T> {
      * Creates an empty stream.
      *
      * @typeParam T - Type that would be produced if values were present.
-     * @returns A stream with no values.
+     * @returns A {@link Stream} with no values.
+     * @category Construction
      */
     static empty<T>(): Stream<T> {
         return Stream.of<T>();
@@ -53,8 +61,9 @@ export class Stream<T> implements Iterable<T> {
      * @param start - First candidate value.
      * @param end - Exclusive bound that terminates iteration.
      * @param step - Increment applied between emitted values; may be negative.
-     * @returns A finite stream of numbers following the configured progression.
+     * @returns A finite {@link Stream} of numbers following the configured progression.
      * @throws {RangeError} Thrown when `step` is zero or non-finite.
+     * @category Construction
      */
     static range(start: number, end: number, step = 1): Stream<number> {
         if (!Number.isFinite(step) || step === 0) {
@@ -76,7 +85,8 @@ export class Stream<T> implements Iterable<T> {
      * @typeParam T - Type of values in the generated sequence.
      * @param seed - Initial value emitted first.
      * @param next - Function used to compute each subsequent value.
-     * @returns An infinite stream beginning at `seed`.
+     * @returns An infinite {@link Stream} beginning at `seed`.
+     * @category Construction
      */
     static iterate<T>(seed: T, next: (value: T) => T): Stream<T> {
         return new Stream(function* () {
@@ -93,7 +103,8 @@ export class Stream<T> implements Iterable<T> {
      *
      * @typeParam T - Type of values returned by `supplier`.
      * @param supplier - Function invoked once per emitted value.
-     * @returns An infinite stream of supplied values.
+     * @returns An infinite {@link Stream} of supplied values.
+     * @category Construction
      */
     static generate<T>(supplier: () => T): Stream<T> {
         return new Stream(function* () {
@@ -106,7 +117,8 @@ export class Stream<T> implements Iterable<T> {
      *
      * @typeParam T - Type of values in all input iterables.
      * @param streams - Iterables to traverse sequentially.
-     * @returns A stream that yields all values from each iterable in order.
+     * @returns A {@link Stream} that yields all values from each iterable in order.
+     * @category Construction
      */
     static concat<T>(...streams: Iterable<T>[]): Stream<T> {
         return new Stream(function* () {
@@ -118,6 +130,7 @@ export class Stream<T> implements Iterable<T> {
      * Returns an iterator that evaluates this stream pipeline.
      *
      * @returns A fresh iterator for this stream.
+     * @category Iteration
      */
     [Symbol.iterator](): Iterator<T> {
         return this.iteratorFactory();
@@ -128,7 +141,8 @@ export class Stream<T> implements Iterable<T> {
      *
      * @typeParam U - Type of values produced by the mapper.
      * @param mapper - Function applied to each value and zero-based index.
-     * @returns A stream of mapped values.
+     * @returns A {@link Stream} of mapped values.
+     * @category Transformation
      */
     map<U>(mapper: (value: T, index: number) => U): Stream<U> {
         const source = this;
@@ -142,7 +156,8 @@ export class Stream<T> implements Iterable<T> {
      * Lazily keeps values accepted by `predicate`.
      *
      * @param predicate - Function that decides whether each value should be emitted.
-     * @returns A stream containing only accepted values.
+     * @returns A {@link Stream} containing only accepted values.
+     * @category Filtering
      */
     filter(predicate: (value: T, index: number) => boolean): Stream<T> {
         const source = this;
@@ -159,7 +174,8 @@ export class Stream<T> implements Iterable<T> {
      *
      * @typeParam U - Type of values produced by flattened iterables.
      * @param mapper - Function that maps each value to an iterable of output values.
-     * @returns A stream containing the flattened mapped values.
+     * @returns A {@link Stream} containing the flattened mapped values.
+     * @category Transformation
      */
     flatMap<U>(mapper: (value: T, index: number) => Iterable<U>): Stream<U> {
         const source = this;
@@ -175,7 +191,8 @@ export class Stream<T> implements Iterable<T> {
      *
      * @typeParam U - Type of values produced by flattened iterables.
      * @param mapper - Function applied to each value and index.
-     * @returns A stream containing the flattened mapped values.
+     * @returns A {@link Stream} containing the flattened mapped values.
+     * @category Transformation
      */
     bind<U>(mapper: (value: T, index: number) => Iterable<U>): Stream<U> {
         return this.flatMap(mapper);
@@ -185,7 +202,8 @@ export class Stream<T> implements Iterable<T> {
      * Runs an action for each consumed value without changing the stream.
      *
      * @param action - Side-effect function invoked with each value and index.
-     * @returns A stream that yields the original values.
+     * @returns A {@link Stream} that yields the original values.
+     * @category Transformation
      */
     peek(action: (value: T, index: number) => void): Stream<T> {
         const source = this;
@@ -201,7 +219,8 @@ export class Stream<T> implements Iterable<T> {
     /**
      * Lazily removes duplicate values using `Set` membership.
      *
-     * @returns A stream that emits only the first occurrence of each distinct value.
+     * @returns A {@link Stream} that emits only the first occurrence of each distinct value.
+     * @category Transformation
      */
     distinct(): Stream<T> {
         const source = this;
@@ -220,7 +239,8 @@ export class Stream<T> implements Iterable<T> {
      * Sorts values when consumed.
      *
      * @param comparator - Comparison function used by `Array.prototype.sort`.
-     * @returns A stream of sorted values.
+     * @returns A {@link Stream} of sorted values.
+     * @category Transformation
      */
     sorted(comparator: (left: T, right: T) => number = compareValues): Stream<T> {
         const source = this;
@@ -235,8 +255,9 @@ export class Stream<T> implements Iterable<T> {
      * Lazily skips the first `count` values.
      *
      * @param count - Number of leading values to skip.
-     * @returns A stream without the first `count` values.
+     * @returns A {@link Stream} without the first `count` values.
      * @throws {RangeError} Thrown when `count` is negative or not an integer.
+     * @category Slicing
      */
     skip(count: number): Stream<T> {
         assertCount(count, 'skip');
@@ -253,8 +274,9 @@ export class Stream<T> implements Iterable<T> {
      * Lazily emits at most the first `count` values.
      *
      * @param count - Maximum number of values to emit.
-     * @returns A stream truncated to at most `count` values.
+     * @returns A {@link Stream} truncated to at most `count` values.
      * @throws {RangeError} Thrown when `count` is negative or not an integer.
+     * @category Slicing
      */
     limit(count: number): Stream<T> {
         assertCount(count, 'limit');
@@ -274,8 +296,9 @@ export class Stream<T> implements Iterable<T> {
      * This is an alias for {@link limit}.
      *
      * @param count - Maximum number of values to emit.
-     * @returns A stream truncated to at most `count` values.
+     * @returns A {@link Stream} truncated to at most `count` values.
      * @throws {RangeError} Thrown when `count` is negative or not an integer.
+     * @category Slicing
      */
     take(count: number): Stream<T> {
         return this.limit(count);
@@ -285,7 +308,8 @@ export class Stream<T> implements Iterable<T> {
      * Emits values until `predicate` first returns `false`.
      *
      * @param predicate - Function that decides whether iteration should continue.
-     * @returns A stream of the longest prefix accepted by `predicate`.
+     * @returns A {@link Stream} of the longest prefix accepted by `predicate`.
+     * @category Slicing
      */
     takeWhile(predicate: (value: T, index: number) => boolean): Stream<T> {
         const source = this;
@@ -302,7 +326,8 @@ export class Stream<T> implements Iterable<T> {
      * Skips values while `predicate` returns `true`, then emits the rest.
      *
      * @param predicate - Function that decides whether values should be dropped.
-     * @returns A stream beginning at the first value that fails `predicate`.
+     * @returns A {@link Stream} beginning at the first value that fails `predicate`.
+     * @category Slicing
      */
     dropWhile(predicate: (value: T, index: number) => boolean): Stream<T> {
         const source = this;
@@ -324,7 +349,8 @@ export class Stream<T> implements Iterable<T> {
      * @typeParam R - Type of values produced by the zipper.
      * @param other - Iterable zipped with this stream.
      * @param zipper - Function combining values from both inputs and the pair index.
-     * @returns A stream of combined values.
+     * @returns A {@link Stream} of combined values.
+     * @category Transformation
      */
     zip<U, R>(other: Iterable<U>, zipper: (left: T, right: U, index: number) => R): Stream<R> {
         const source = this;
@@ -345,6 +371,7 @@ export class Stream<T> implements Iterable<T> {
      * Consumes the stream and invokes `action` for each value in encounter order.
      *
      * @param action - Function invoked with each value and zero-based index.
+     * @category Terminal Operations
      */
     forEach(action: (value: T, index: number) => void): void {
         let index = 0;
@@ -356,6 +383,7 @@ export class Stream<T> implements Iterable<T> {
      * This is an alias for {@link forEach}.
      *
      * @param action - Function invoked with each value and zero-based index.
+     * @category Terminal Operations
      */
     forEachOrdered(action: (value: T, index: number) => void): void {
         this.forEach(action);
@@ -365,6 +393,7 @@ export class Stream<T> implements Iterable<T> {
      * Materializes the stream as an array.
      *
      * @returns An array containing all stream values in encounter order.
+     * @category Terminal Operations
      */
     toArray(): T[] {
         return Array.from(this);
@@ -374,7 +403,8 @@ export class Stream<T> implements Iterable<T> {
      * Reduces stream values using the first value as the initial accumulator.
      *
      * @param reducer - Function combining the accumulator with each subsequent value.
-     * @returns A `Maybe` containing the reduced value, or `None` when the stream is empty.
+     * @returns A {@link Maybe} of the reduced value, or {@link None} for an empty stream.
+     * @category Terminal Operations
      */
     reduce(reducer: (accumulator: T, value: T, index: number) => T): Maybe<T>;
     /**
@@ -384,6 +414,7 @@ export class Stream<T> implements Iterable<T> {
      * @param reducer - Function combining the accumulator with each stream value.
      * @param initialValue - Initial accumulator value.
      * @returns The reduced value.
+     * @category Terminal Operations
      */
     reduce<U>(reducer: (accumulator: U, value: T, index: number) => U, initialValue: U): U;
     reduce<U>(
@@ -412,6 +443,7 @@ export class Stream<T> implements Iterable<T> {
      * Counts values by consuming the stream.
      *
      * @returns The number of emitted values.
+     * @category Terminal Operations
      */
     count(): number {
         let count = 0;
@@ -422,7 +454,8 @@ export class Stream<T> implements Iterable<T> {
     /**
      * Returns the first value.
      *
-     * @returns A `Maybe` containing the first value, or `None` when the stream is empty.
+     * @returns A {@link Maybe} of the first value, or {@link None} for an empty stream.
+     * @category Terminal Operations
      */
     findFirst(): Maybe<T> {
         const first = this[Symbol.iterator]().next();
@@ -433,7 +466,8 @@ export class Stream<T> implements Iterable<T> {
      * Returns the first value accepted by `predicate`.
      *
      * @param predicate - Function used to test each value and index.
-     * @returns A `Maybe` containing the first matching value, or `None` when no value matches.
+     * @returns A {@link Maybe} of the first matching value, or {@link None} when no value matches.
+     * @category Terminal Operations
      */
     find(predicate: (value: T, index: number) => boolean): Maybe<T> {
         let index = 0;
@@ -444,10 +478,11 @@ export class Stream<T> implements Iterable<T> {
     }
 
     /**
-     * Returns one matching value from this stream.
-     * This is an alias for {@link findFirst} in this sequential implementation.
+     * Returns any value from this stream. This sequential implementation returns the first value,
+     * so it behaves like {@link findFirst}.
      *
-     * @returns A `Maybe` containing the first value, or `None` when the stream is empty.
+     * @returns A {@link Maybe} of the first value, or {@link None} for an empty stream.
+     * @category Terminal Operations
      */
     findAny(): Maybe<T> {
         return this.findFirst();
@@ -458,6 +493,7 @@ export class Stream<T> implements Iterable<T> {
      *
      * @param predicate - Function used to test each value and index.
      * @returns `true` when any value matches; otherwise `false`.
+     * @category Terminal Operations
      */
     some(predicate: (value: T, index: number) => boolean): boolean {
         let index = 0;
@@ -472,6 +508,7 @@ export class Stream<T> implements Iterable<T> {
      *
      * @param predicate - Function used to test each value and index.
      * @returns `true` when all values match or the stream is empty; otherwise `false`.
+     * @category Terminal Operations
      */
     every(predicate: (value: T, index: number) => boolean): boolean {
         let index = 0;
@@ -486,6 +523,7 @@ export class Stream<T> implements Iterable<T> {
      *
      * @param value - Value to search for.
      * @returns `true` when a matching value is present; otherwise `false`.
+     * @category Terminal Operations
      */
     includes(value: T): boolean {
         for (const item of this) {
@@ -498,6 +536,7 @@ export class Stream<T> implements Iterable<T> {
      * Checks whether the stream has no values.
      *
      * @returns `true` when the stream is empty; otherwise `false`.
+     * @category Terminal Operations
      */
     isEmpty(): boolean {
         return this[Symbol.iterator]().next().done ?? false;
@@ -507,7 +546,8 @@ export class Stream<T> implements Iterable<T> {
      * Returns the smallest value according to `comparator`.
      *
      * @param comparator - Comparison function used to determine ordering.
-     * @returns A `Maybe` containing the smallest value, or `None` when the stream is empty.
+     * @returns A {@link Maybe} of the smallest value, or {@link None} for an empty stream.
+     * @category Terminal Operations
      */
     min(comparator: (left: T, right: T) => number = compareValues): Maybe<T> {
         return this.extreme(comparator, -1);
@@ -517,7 +557,8 @@ export class Stream<T> implements Iterable<T> {
      * Returns the largest value according to `comparator`.
      *
      * @param comparator - Comparison function used to determine ordering.
-     * @returns A `Maybe` containing the largest value, or `None` when the stream is empty.
+     * @returns A {@link Maybe} of the largest value, or {@link None} for an empty stream.
+     * @category Terminal Operations
      */
     max(comparator: (left: T, right: T) => number = compareValues): Maybe<T> {
         return this.extreme(comparator, 1);
@@ -528,6 +569,7 @@ export class Stream<T> implements Iterable<T> {
      *
      * @param selector - Function mapping each value to a number.
      * @returns The arithmetic sum of projected values.
+     * @category Terminal Operations
      */
     sum(selector: (value: T) => number = toNumber): number {
         let total = 0;
@@ -539,7 +581,8 @@ export class Stream<T> implements Iterable<T> {
      * Computes the arithmetic mean of projected numeric values.
      *
      * @param selector - Function mapping each value to a number.
-     * @returns A `Maybe` containing the arithmetic mean, or `None` when the stream is empty.
+     * @returns A {@link Maybe} of the arithmetic mean, or {@link None} for an empty stream.
+     * @category Terminal Operations
      */
     average(selector: (value: T) => number = toNumber): Maybe<number> {
         let total = 0;
@@ -556,6 +599,7 @@ export class Stream<T> implements Iterable<T> {
      *
      * @param separator - String inserted between adjacent values.
      * @returns A string containing all values in encounter order.
+     * @category Terminal Operations
      */
     join(separator = ','): string {
         return this.toArray().join(separator);
@@ -565,6 +609,7 @@ export class Stream<T> implements Iterable<T> {
      * Collects stream values into a `Set`.
      *
      * @returns A set containing the emitted values.
+     * @category Conversion
      */
     toSet(): Set<T> {
         return new Set(this);
@@ -577,7 +622,9 @@ export class Stream<T> implements Iterable<T> {
      * @typeParam V - Type of values produced by `valueSelector`.
      * @param keySelector - Function producing keys for each stream value.
      * @param valueSelector - Function producing mapped values for each stream value.
-     * @returns A map containing selected key/value pairs; later duplicate keys replace earlier entries.
+     * @returns A map containing selected key/value pairs; later duplicate keys replace earlier
+     * entries.
+     * @category Conversion
      */
     toMap<K, V>(keySelector: (value: T) => K, valueSelector: (value: T) => V): Map<K, V> {
         const result = new Map<K, V>();
@@ -599,11 +646,13 @@ export class Stream<T> implements Iterable<T> {
 }
 
 /**
- * Checks whether a value is a `Stream` instance.
+ * Checks whether a value is a {@link Stream} instance.
  *
  * @typeParam T - Type of each value produced by the stream.
  * @param value - Value to check.
- * @returns `true` when `value` is a `Stream` instance; otherwise `false`.
+ * @returns `true` when `value` is a {@link Stream} instance; otherwise `false`.
+ * @group Streams
+ * @category Type Guards
  */
 export function isStream<T = unknown>(value: unknown): value is Stream<T> {
     return value instanceof Stream;
